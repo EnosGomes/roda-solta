@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Roda Solta</title>
+<meta name="claude:search" content="Roda Solta, jogo brasileiro em 3D de patins, bicicleta, patinete e skate, com garagem para trocar cores, rodas e adesivos. Quatro modos: manobras por pontos, corrida, entregas e pega-pega, em uma praça com pista, no calçadão da praia, em um bairro e em ladeiras históricas. De 1 a 4 pessoas na tela dividida, com bots, loja de capacetes, replay e salas online. Lembra jogos de skate e de corrida de kart.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>(()=>{let t=null;try{t=localStorage.getItem('roda-solta-tema')}catch{}if(t!=='claro'&&t!=='escuro')t=matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'claro';document.documentElement.dataset.tema=t})()</script>
+<link rel="stylesheet" href="css/jogo.css">
+<script type="importmap">{"imports":{"three":"./js/lib/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="tela" tabindex="-1" aria-label="Crianças de patins, bicicleta, patinete e skate em 3D"></canvas>
+
+<div id="carregando" role="status">
+  <p class="cgNome">Roda Solta</p>
+  <div class="cgCena" aria-hidden="true"><svg viewBox="0 0 520 230">
+    <path d="M0 200h520" stroke="var(--cgL)" stroke-width="8" stroke-linecap="round"/><path d="M150 196q86-6 96-92h22v92z" fill="#ffd21c" stroke="var(--cgL)" stroke-width="7" stroke-linejoin="round"/><path d="M246 104h22" stroke="#e2572f" stroke-width="10" stroke-linecap="round"/>
+    <path d="M392 196q8-52 42-60l30 60z" fill="#5b9b45" stroke="var(--cgL)" stroke-width="7" stroke-linejoin="round"/>
+    <g class="cgAnda"><g class="cgGira"><g stroke="var(--cgL)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M-34 0h52M18 0l10-70" fill="none" stroke-width="9"/><path d="M14-70h28" fill="none" stroke="#e2572f" stroke-width="10"/><circle cx="-32" cy="10" r="8" fill="#fff"/><circle cx="21" cy="10" r="8" fill="#fff"/>
+      <path d="M-12-6l2-30M4-6L-2-34" stroke="#8a5a3c" stroke-width="11"/><path d="M-20-72q14-12 26 0l2 40h-30z" fill="#e2572f"/><path d="M2-62l24-8" stroke="#8a5a3c" stroke-width="10"/>
+      <circle cx="-4" cy="-94" r="22" fill="#8a5a3c"/><path d="M-27-96q0-28 24-28t24 26z" fill="#1f7f8c"/><circle cx="8" cy="-90" r="2.6" fill="var(--cgL)" stroke="none"/><path d="M4-81q6 3 10-2" fill="none" stroke-width="4"/></g></g></g>
+    <g class="cgPlaca"><path d="M330 200v-70" stroke="var(--cgL)" stroke-width="7"/><path d="M330 74l34 34-34 34-34-34z" fill="#ffd21c" stroke="var(--cgL)" stroke-width="7" stroke-linejoin="round"/><path d="M330 92v20M330 122v1" stroke="var(--cgL)" stroke-width="8" stroke-linecap="round"/></g>
+  </svg></div>
+  <div class="cgTrilho" aria-hidden="true"><i id="cgBarra"></i><div id="cgAnda"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#ffd21c" stroke="var(--cgL)" stroke-width="5"/><g class="cgRoda"><path d="M20 6v28M6 20h28" stroke="var(--cgL)" stroke-width="4"/></g></svg></div><b>Chegada</b></div>
+  <p id="cgTexto">Enchendo os pneus...</p><p id="cgDica"></p>
+  <div id="cgErro" hidden><button type="button" onclick="location.reload()">Tentar de novo</button><button type="button" onclick="location.href='https://enosgomes.github.io/tito-games/'">Mais jogos no Tito Games</button></div>
+</div>
+
+<div id="huds" hidden></div>
+<div id="topo" hidden><b id="relogio"></b><span id="topoTxt"></span></div>
+<canvas id="mapinha" hidden aria-hidden="true"></canvas>
+<div id="cantos" hidden><span data-tito="desenho"></span><button id="btCam" type="button" tabindex="-1" aria-label="Câmera"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.4"/></svg></button><button id="btPausa" type="button" tabindex="-1" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+<b id="grito" role="status" hidden></b>
+<div id="ajuda" hidden></div>
+<div id="listaM" hidden></div>
+<div id="objetivo" role="status" hidden></div>
+<b id="salvo" hidden>Salvo</b>
+<div id="selo" hidden><b>Replay</b><span>Aperte qualquer botão para pular</span></div>
+<div id="toque" hidden><div class="vara"><i></i></div><button data-b="tab" type="button">Placar</button><button data-b="zoa" type="button">Zoar</button><button data-b="turbo" type="button">Turbo</button><button data-b="acao" type="button">Manobra</button><button data-b="pulo" type="button">Pula</button></div>
+
+<main id="menus">
+<section id="t-inicio" class="inicio" hidden aria-label="Menu inicial">
+  <h1><span>Roda</span> <span>Solta</span></h1>
+  <nav><button id="irJogar" class="forte" type="button" data-vai><b>Jogar</b><small>Você contra a turma</small></button><button id="irDividida" type="button"><b>Tela dividida</b><small>2, 3 ou 4 pessoas juntas</small></button><button id="irOnline" type="button"><b>Jogar online</b><small>Salas abertas ou com senha</small></button>
+  <div class="menores"><button id="irGaragem" type="button">Minha garagem</button><button id="irLoja" type="button">Loja <span class="saldo"></span></button><button id="irComo" type="button">Como se joga</button><button class="irSom" type="button">Som</button><button id="irOpcoes" type="button">Opções</button><button id="irReplays" type="button">Meus replays</button><button id="irWii" type="button" hidden>Controle do Wii</button><button class="tema" type="button"></button><button type="button" class="tito grande">Mais jogos no Tito Games</button></div>
+  <versao-tito jogo="roda-solta"></versao-tito></nav>
+</section>
+
+<section id="t-partida" class="tela" hidden aria-label="Partida"><header><button data-volta type="button">Voltar</button><h2>Partida</h2><span class="passo">1 de 3</span></header><div class="rola">
+  <fieldset><legend>Modo</legend><div id="sModo" class="cartoes quatro"></div></fieldset><fieldset><legend>Mapa</legend><div id="sMapa" class="mapas"></div></fieldset>
+  <div class="par tres"><fieldset><legend id="lgTempo">Duração</legend><div id="sTempo" class="seg"></div></fieldset><fieldset><legend>Hora</legend><div id="sHora" class="seg"></div></fieldset><fieldset><legend>Dificuldade dos bots</legend><div id="sNivel" class="seg"></div></fieldset></div>
+</div><footer><button id="irJogadores" class="forte" type="button" data-vai>Escolher jogadores</button></footer></section>
+
+<section id="t-jogadores" class="tela" hidden aria-label="Jogadores"><header><button data-volta type="button">Voltar</button><h2>Jogadores</h2><span class="passo">2 de 3</span></header><div class="rola">
+  <fieldset id="cxN"><legend>Quantas pessoas vão jogar? <small>Com 2 ou mais, a tela se divide</small></legend><div id="sN" class="seg"></div></fieldset><div id="abasJ" class="seg"></div><div id="pessoa" class="duas"></div>
+</div><footer><button id="irControles" class="forte" type="button" data-vai>Escolher controles</button></footer></section>
+
+<section id="t-garagem" class="tela" hidden aria-label="Minha garagem"><header><button data-volta type="button">Voltar</button><h2>Garagem</h2><span class="saldo"></span></header><div class="gar">
+  <div class="garPalco"><canvas id="garTela" aria-label="Seu veículo em 3D. Arraste para girar"></canvas><div id="garQuem" class="seg"></div><p id="garNome"></p></div>
+  <div class="garLado"><div id="garVeic" class="seg"></div><div id="garAbas" class="seg"></div><div id="garOpc"></div></div></div>
+  <footer><div id="garCompra" hidden><span></span><button type="button" class="forte"></button></div><button id="garSorteia" type="button">Sortear um visual</button><button id="garPronto" class="forte" type="button" data-vai>Pronto</button></footer></section>
+
+<section id="t-controles" class="tela" hidden aria-label="Controles"><header><button data-volta type="button">Voltar</button><h2>Controles</h2><span class="passo">3 de 3</span></header><div class="rola">
+  <div id="lugares"></div><div id="divide"><div id="tvDiv" aria-hidden="true"></div><fieldset><legend>Tela dividida</legend><div id="sDiv" class="seg"></div></fieldset></div>
+  <p id="pads" class="nota"></p><div class="menores"><button id="btConf" type="button" hidden>Configurar botões</button><button id="btCel" type="button">Usar o celular como controle</button><button id="btWii2" type="button" hidden>Controle do Wii</button></div><div id="celBox" hidden><div id="qr"></div><p id="celTxt" role="status"></p></div></div>
+  <footer><button id="btJogar" class="forte" type="button" data-vai>Jogar</button></footer></section>
+
+<section id="t-online" class="tela" hidden aria-label="Jogar online"><header><button data-volta type="button">Voltar</button><h2>Jogar online</h2></header><div class="rola duas">
+  <div><fieldset><legend>Você</legend><div class="linha"><b id="onEu"></b><button id="onMuda" type="button">Mudar</button></div></fieldset><fieldset><legend>Criar sala</legend><label class="campo">Nome da sala<input id="salaNome" maxlength="20" autocomplete="off"></label><label class="campo">Senha (vazio deixa a sala pública)<input id="salaSenha" maxlength="12" autocomplete="off"></label><div class="linha"><button id="onRegras" type="button">Modo e mapa</button><button id="onCria" class="forte" type="button">Criar sala</button></div><p id="onRegrasTxt" class="nota"></p></fieldset></div>
+  <div><fieldset><legend>Entrar em sala</legend><div id="salas"></div><button id="onBusca" type="button">Procurar de novo</button></fieldset></div></div><p id="onAviso" role="status"></p></section>
+
+<section id="t-sala" class="tela" hidden aria-label="Sala"><header><button data-volta type="button">Sair da sala</button><h2 id="salaT">Sala</h2></header><div class="rola"><p id="salaR"></p><div id="salaL"></div><p id="salaA" class="nota" role="status"></p><div class="menores"><button id="salaMuda" type="button">Meu personagem</button><button id="salaRegras" type="button">Modo e mapa</button><button id="salaConvite" type="button">Copiar convite</button></div></div><footer><button id="salaPronto" class="forte" type="button" data-vai></button><button id="salaVai" class="forte" type="button">Começar partida</button></footer></section>
+
+<section id="t-loja" class="tela" hidden aria-label="Loja"><header><button data-volta type="button">Voltar</button><h2>Loja</h2><span class="saldo"></span></header><div class="lojaAlto"><div id="sLoja" class="seg"></div><div id="lojaQuem" class="seg"></div></div><div class="rola"><div id="itens"></div><p class="nota">As moedas são do jogo, sem dinheiro de verdade. Limpar os dados do navegador apaga as compras.</p></div></section>
+
+<section id="t-como" class="tela" hidden aria-label="Como se joga"><header><button data-volta type="button" data-vai>Voltar</button><h2>Como se joga</h2></header><div class="rola" id="como"></div></section>
+
+<section id="t-replays" class="tela" hidden aria-label="Meus replays"><header><button data-volta type="button" data-vai>Voltar</button><h2>Meus replays</h2></header><div class="rola"><div id="listaRep"></div></div></section>
+
+<section id="t-wii" class="tela" hidden aria-label="Controle do Wii"><header><button data-volta type="button">Voltar</button><h2>Controle do Wii</h2></header><div class="rola"><div id="wiiTela"></div></div></section>
+</main>
+
+<section id="pausa" class="cartaz" hidden aria-labelledby="pT"><h2 id="pT">Pausa</h2><p id="pAviso" role="status"></p>
+  <button id="pVolta" class="forte" type="button" data-vai>Continuar</button><button id="pRecomeca" type="button">Recomeçar a partida</button><button id="pManobras" type="button">Lista de manobras</button><button id="pPista" type="button">Fiquei preso: voltar para a pista</button><button id="pTroca" type="button">Trocar teclado e controle</button><button id="pReplay" type="button">Ver replay</button><div class="dupla"><button class="irSom" type="button">Som</button><button id="pCam" type="button">Câmera</button><button id="pOpc" type="button">Opções</button><button class="tema" type="button"></button></div><button id="pComo" type="button">Como se joga</button><button id="ajudar" type="button"></button><button id="pSai" type="button">Sair para o menu</button><div data-tito></div></section>
+<section id="som" class="cartaz" hidden aria-labelledby="sT"><h2 id="sT">Som</h2><div id="somLinhas"></div><fieldset><legend>Música da partida</legend><div id="sFaixa" class="seg"></div></fieldset><div class="dupla"><button id="somDois" type="button"></button><button class="forte fecha" type="button" data-vai>Pronto</button></div><div data-tito></div></section>
+<section id="cam" class="cartaz canto" hidden aria-labelledby="cT"><h2 id="cT">Câmera</h2><div id="camJ" class="seg"></div><fieldset><legend>Zoom</legend><div id="camZ" class="seg"></div></fieldset><div id="camL"></div><div class="dupla"><button id="camPadrao" type="button">Voltar ao padrão</button><button class="forte fecha" type="button" data-vai>Pronto</button></div><div data-tito></div></section>
+<section id="opcoes" class="cartaz" hidden aria-labelledby="oT"><h2 id="oT">Opções</h2><div id="opL"></div><button class="forte fecha" type="button" data-vai>Pronto</button><div data-tito></div></section>
+<section id="troca" class="cartaz largo" hidden aria-labelledby="tT"><h2 id="tT">Trocar teclado e controle</h2><p id="trocaAviso" role="status"></p><div id="lugares2"></div><p id="pads2" class="nota"></p><button class="forte fecha" type="button" data-vai>Pronto</button><div data-tito></div></section>
+<section id="manob" class="cartaz largo" hidden aria-labelledby="maT"><h2 id="maT">Manobras</h2><p>Pule e aperte a combinação no ar. Superman e Mortal são iguais em todos os veículos.</p><div id="maJ" class="seg"></div><div id="maV" class="seg"></div><div id="maL"></div><button class="forte fecha" type="button" data-vai>Pronto</button><div data-tito></div></section>
+<section id="mapear" class="cartaz" hidden aria-labelledby="mT"><h2 id="mT">Configurar botões</h2><p id="mapQual"></p><p>Aperte no controle o botão para</p><b id="mapAcao" role="status"></b><button id="mapPula" type="button">Pular este</button><button id="mapPadrao" type="button">Voltar ao padrão</button><button id="mapSai" type="button">Cancelar</button></section>
+<section id="escolhe" class="cartaz" hidden aria-labelledby="eT"><h2 id="eT"></h2><div id="eL"></div><button class="fecha" type="button">Voltar</button></section>
+<section id="fim" class="tela fim" hidden aria-labelledby="fT"><h2 id="fT"></h2><div class="rola"><p id="fCraque"></p><div id="fTab"></div><p id="fMoedas"></p><p id="fDica"></p></div><footer><button id="fDeNovo" class="forte" type="button" data-vai>Jogar de novo</button><button id="fRever" type="button">Rever a última jogada</button><button id="fLoja" type="button">Ir para a loja</button><button id="fMenu" type="button">Menu</button><button type="button" class="tito grande">Mais jogos no Tito Games</button></footer></section>
+<section id="irTito" class="cartaz" role="alertdialog" aria-labelledby="irTitoT" aria-describedby="irTitoP" hidden><h2 id="irTitoT">Ir para o Tito Games?</h2><p id="irTitoP"></p><button type="button" id="titoFica" class="forte">Continuar jogando</button><button type="button" id="titoVai">Ir para o Tito Games</button></section>
+<section id="espera" class="cartaz" hidden role="status"><p id="esperaT"></p><button id="esperaSai" type="button">Cancelar</button></section>
+
+<section id="reprodutor" hidden aria-label="Replay">
+  <header><h2 id="rpTitulo"></h2><button id="rpGuarda" type="button">Guardar no jogo</button><button id="rpVideo" type="button">Salvar vídeo</button><button id="rpSai" type="button">Sair</button></header>
+  <p id="rpMsg" role="status" hidden></p><div id="rpGrava" hidden><b id="rpAnd"></b><span>Não saia desta tela.</span><button id="rpCancela" type="button">Cancelar</button></div>
+  <footer><div class="rpLinha"><input id="rpLinha" type="range" min="0" max="1000" value="0" aria-label="Tempo do replay"><i id="rpLance"></i></div>
+    <div class="rpBotoes"><span id="rpTempo"></span><button id="rpVolta" type="button" aria-label="Voltar 1 segundo"><svg viewBox="0 0 24 24"><path d="M12 5 3 12l9 7zM21 5l-9 7 9 7z"/></svg></button><button id="rpToca" type="button" aria-label="Pausar"><svg viewBox="0 0 24 24"><path/></svg></button><button id="rpAvanca" type="button" aria-label="Avançar 1 segundo"><svg viewBox="0 0 24 24"><path d="m12 5 9 7-9 7zM3 5l9 7-9 7z"/></svg></button><div id="rpVels" role="group" aria-label="Velocidade"></div><button id="rpComeco" type="button">Do começo</button></div></footer>
+</section>
+<div id="aviso" role="status" hidden></div>
+
+<script>{const $=i=>document.getElementById(i);let cheio=0;window.carga=(p,t)=>{if(p<0)cheio=0;cheio=Math.max(cheio,p);$('cgBarra').style.transform=`scaleX(${cheio})`;$('cgAnda').style.transform=`translateX(${cheio*100}%)`;if(t)$('cgTexto').textContent=t};window.falhou=e=>{console.error(e);$('carregando').hidden=false;$('cgTexto').textContent='O jogo não abriu. Confira a internet e tente de novo.';$('cgErro').hidden=false};carga(.08);import('./js/jogo.js').catch(falhou)}</script>
+<script async src="https://enosgomes.github.io/tito-games/js/versao.js"></script>
+</body>
+</html>
